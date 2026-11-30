@@ -1,16 +1,29 @@
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import { createRootRoute, Outlet } from '@tanstack/react-router'
+import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { useEffect } from 'react'
 
+import { NotFound } from '@/components/not-found'
 import { SiteHeader } from '@/components/site-header'
 import { Toaster } from '@/components/ui/sonner'
+import { pageMetaFor } from '@/core/seo'
+import { applyPageMeta } from '@/lib/page-meta'
 import '../styles.css'
 
 export const Route = createRootRoute({
   component: RootComponent,
+  notFoundComponent: NotFound,
 })
 
 function RootComponent() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+
+  useEffect(() => {
+    applyPageMeta(pageMetaFor(pathname))
+  }, [pathname])
+
   return (
     <div className="flex min-h-svh flex-col">
       <SiteHeader />
