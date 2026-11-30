@@ -1,0 +1,16 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "words",
+	// Match the compatibility date of the deployed Worker so this config does
+	// not silently change runtime behaviour.
+	"compatibility_date": "2026-11-23",
+	"assets": {
+		"directory": "./dist/",
+		// Serve index.html for unmatched paths so deep links such as
+		// /game/word-ladder reach the client-side router instead of 404ing.
+		"not_found_handling": "single-page-application"
+	},
+	"observability": {
+		"enabled": true
+	}
+}
