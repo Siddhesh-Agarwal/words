@@ -1,3 +1,4 @@
+import { SHARE_URL } from '@/core/share'
 import { scoreGuess } from '@/games/wordle/logic'
 import type { WordleStatus } from '@/games/wordle/state'
 
@@ -28,5 +29,5 @@ export function buildWordleShare({
         .join(''),
     )
     .join('\n')
-  return `Wordle #${puzzleNo} ${score}\n\n${grid}`
+  return `Wordle #${puzzleNo} ${score}\n\n${grid}\n${SHARE_URL}`
 }

@@ -1,3 +1,5 @@
+import { SHARE_URL } from '@/core/share'
+
 export type LadderShareInput = {
   puzzleNo: number
   steps: number
@@ -9,5 +11,5 @@ export function buildLadderShare({
   steps,
   par,
 }: LadderShareInput): string {
-  return `Ladder #${puzzleNo} · ${steps} steps (par ${par})`
+  return `Ladder #${puzzleNo} · ${steps} steps (par ${par})\n${SHARE_URL}`
 }

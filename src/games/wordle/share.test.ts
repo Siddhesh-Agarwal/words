@@ -9,7 +9,9 @@ describe('Wordle share text', () => {
       answer: 'crate',
       status: 'won',
     })
-    expect(text).toBe('Wordle #12 2/6\n\n🟩🟩🟩⬛🟩\n🟩🟩🟩🟩🟩')
+    expect(text).toBe(
+      'Wordle #12 2/6\n\n🟩🟩🟩⬛🟩\n🟩🟩🟩🟩🟩\nwords.siddhesh.cc',
+    )
   })
 
   it('uses X/6 after a loss and never leaks the answer', () => {

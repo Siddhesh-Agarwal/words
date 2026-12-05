@@ -1,4 +1,9 @@
+import { SITE_URL } from '@/core/seo'
+
 export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed'
+
+/** Host line appended to every game's share text; derived so the domain has one source of truth. */
+export const SHARE_URL: string = new URL(SITE_URL).host
 
 export type ShareEnvironment = {
   share?: (data: { title: string; text: string }) => Promise<void>
