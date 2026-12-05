@@ -17,9 +17,9 @@ type PageCopy = {
 const NOT_FOUND_TITLE = 'Page not found — words'
 
 const HOME_COPY: PageCopy = {
-  title: 'words — daily Wordle, Word Ladder & Cryptogram',
+  title: 'words — daily Wordle, Word Ladder, Cryptogram & Anagram Chain',
   description:
-    'Three daily word puzzles — Wordle, Word Ladder, and Cryptogram. The same puzzles for everyone, reset at 00:00 UTC.',
+    'Four daily word puzzles — Wordle, Word Ladder, Cryptogram, and Anagram Chain. The same puzzles for everyone, reset at 00:00 UTC.',
 }
 
 // Keyed by GameId so adding a game fails to compile until it has page copy.
@@ -84,7 +84,7 @@ export function pageMetaFor(pathname: string): PageMeta {
     return {
       title: NOT_FOUND_TITLE,
       description:
-        'That page does not exist. Wordle, Word Ladder, and Cryptogram are waiting on the home page.',
+        'That page does not exist. Wordle, Word Ladder, Cryptogram, and Anagram Chain are waiting on the home page.',
       canonical: canonicalUrlFor(path),
       noindex: true,
     }

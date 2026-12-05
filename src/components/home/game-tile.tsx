@@ -4,11 +4,15 @@ import { ArrowRightIcon } from 'lucide-react'
 import { correctPositions } from '@/games/word-ladder/logic'
 
 type GameTileProps = {
-  variant: 'wordle' | 'word-ladder' | 'cryptogram'
+  variant: 'wordle' | 'word-ladder' | 'cryptogram' | 'chain'
   title: string
   description: string
   puzzleNo: number
-  to: '/game/wordle' | '/game/word-ladder' | '/game/cryptogram'
+  to:
+    | '/game/wordle'
+    | '/game/word-ladder'
+    | '/game/cryptogram'
+    | '/game/chain'
   featured?: boolean
   className?: string
 }
@@ -121,6 +125,62 @@ function LadderMotif({ featured }: { featured: boolean }) {
   )
 }
 
+const CHAIN_FIRST: { id: string; letter: string }[] = [
+  { id: 't', letter: 'T' },
+  { id: 'e', letter: 'E' },
+  { id: 'a', letter: 'A' },
+  { id: 'r', letter: 'R' },
+]
+
+const CHAIN_SECOND: { id: string; letter: string; added: boolean }[] = [
+  { id: 's', letter: 'S', added: true },
+  { id: 't', letter: 'T', added: false },
+  { id: 'a', letter: 'A', added: false },
+  { id: 'r', letter: 'R', added: false },
+  { id: 'e', letter: 'E', added: false },
+]
+
+function ChainMotif({ featured }: { featured: boolean }) {
+  const width = featured ? 'max-w-64' : 'max-w-48'
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-1">
+      <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+        + one letter
+      </span>
+      <div className={cn('grid grid-cols-4 gap-1', width)}>
+        {CHAIN_FIRST.map((tile) => (
+          <span
+            key={tile.id}
+            className="flex aspect-square items-center justify-center rounded-sm border border-border bg-background font-mono uppercase text-foreground"
+          >
+            {tile.letter}
+          </span>
+        ))}
+      </div>
+      <div className={cn('grid grid-cols-5 gap-1', width)}>
+        {CHAIN_SECOND.map((tile) => (
+          <span
+            key={tile.id}
+            className={cn(
+              'relative flex aspect-square items-center justify-center rounded-sm border font-mono uppercase',
+              tile.added
+                ? 'border-accent bg-accent text-accent-foreground'
+                : 'border-border bg-background text-foreground',
+            )}
+          >
+            {tile.letter}
+            {tile.added ? (
+              <span className="absolute -top-1.5 -right-1.5 flex size-3.5 items-center justify-center rounded-full border border-foreground bg-card text-[8px] font-bold leading-none">
+                +
+              </span>
+            ) : null}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function CryptogramMotif({ featured }: { featured: boolean }) {
   return (
     <div aria-hidden="true" className="flex flex-col gap-1.5">
@@ -173,7 +233,9 @@ export function GameTile({
       ? 'Ladder'
       : variant === 'cryptogram'
         ? 'Cryptogram'
-        : 'Wordle'
+        : variant === 'chain'
+          ? 'Chain'
+          : 'Wordle'
 
   return (
     <div className={cn('group relative', className)}>
@@ -231,6 +293,7 @@ export function GameTile({
           {variant === 'cryptogram' ? (
             <CryptogramMotif featured={featured} />
           ) : null}
+          {variant === 'chain' ? <ChainMotif featured={featured} /> : null}
         </div>
 
         <div className="mt-auto flex items-center justify-between gap-3 border-t pt-3">

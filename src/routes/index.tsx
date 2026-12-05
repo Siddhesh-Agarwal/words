@@ -20,11 +20,11 @@ function Home() {
             Daily word puzzles
           </p>
           <h1 className="text-balance text-4xl font-semibold leading-[0.95] tracking-tighter sm:text-5xl lg:text-[3.4rem]">
-            Three puzzles. One fresh sheet.
+            Four puzzles. One fresh sheet.
           </h1>
           <p className="max-w-[42ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Wordle, Word Ladder, and Cryptogram. The same puzzles for everyone,
-            reset at 00:00 UTC.
+            Wordle, Word Ladder, Cryptogram, and Anagram Chain. The same
+            puzzles for everyone, reset at 00:00 UTC.
           </p>
         </div>
 
@@ -51,6 +51,13 @@ function Home() {
             description="Crack the quote."
             puzzleNo={todayPuzzleNumber('cryptogram')}
             to="/game/cryptogram"
+          />
+          <GameTile
+            variant="chain"
+            title="Anagram Chain"
+            description="Same letters, one more."
+            puzzleNo={todayPuzzleNumber('chain')}
+            to="/game/chain"
           />
         </div>
       </section>

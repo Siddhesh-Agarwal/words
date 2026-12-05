@@ -106,3 +106,22 @@
     min-height: 100%;
   }
 }
+
+@keyframes chain-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-0.3rem);
+  }
+  75% {
+    transform: translateX(0.3rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chain-shake {
+    animation: chain-shake 0.25s ease-in-out;
+  }
+}

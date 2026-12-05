@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GameChainRouteImport } from './routes/game/chain'
 import { Route as GameCryptogramRouteImport } from './routes/game/cryptogram'
 import { Route as GameWordLadderRouteImport } from './routes/game/word-ladder'
 import { Route as GameWordleRouteImport } from './routes/game/wordle'
@@ -17,6 +18,11 @@ import { Route as GameWordleRouteImport } from './routes/game/wordle'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameChainRoute = GameChainRouteImport.update({
+  id: '/game/chain',
+  path: '/game/chain',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GameCryptogramRoute = GameCryptogramRouteImport.update({
@@ -37,12 +43,14 @@ const GameWordleRoute = GameWordleRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/game/chain': typeof GameChainRoute
   '/game/cryptogram': typeof GameCryptogramRoute
   '/game/word-ladder': typeof GameWordLadderRoute
   '/game/wordle': typeof GameWordleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/game/chain': typeof GameChainRoute
   '/game/cryptogram': typeof GameCryptogramRoute
   '/game/word-ladder': typeof GameWordLadderRoute
   '/game/wordle': typeof GameWordleRoute
@@ -50,21 +58,38 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/game/chain': typeof GameChainRoute
   '/game/cryptogram': typeof GameCryptogramRoute
   '/game/word-ladder': typeof GameWordLadderRoute
   '/game/wordle': typeof GameWordleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/game/cryptogram' | '/game/word-ladder' | '/game/wordle'
+  fullPaths:
+    | '/'
+    | '/game/chain'
+    | '/game/cryptogram'
+    | '/game/word-ladder'
+    | '/game/wordle'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/game/cryptogram' | '/game/word-ladder' | '/game/wordle'
+  to:
+    | '/'
+    | '/game/chain'
+    | '/game/cryptogram'
+    | '/game/word-ladder'
+    | '/game/wordle'
   id:
-    '__root__' | '/' | '/game/cryptogram' | '/game/word-ladder' | '/game/wordle'
+    | '__root__'
+    | '/'
+    | '/game/chain'
+    | '/game/cryptogram'
+    | '/game/word-ladder'
+    | '/game/wordle'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GameChainRoute: typeof GameChainRoute
   GameCryptogramRoute: typeof GameCryptogramRoute
   GameWordLadderRoute: typeof GameWordLadderRoute
   GameWordleRoute: typeof GameWordleRoute
@@ -77,6 +102,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game/chain': {
+      id: '/game/chain'
+      path: '/game/chain'
+      fullPath: '/game/chain'
+      preLoaderRoute: typeof GameChainRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/game/cryptogram': {
@@ -105,6 +137,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GameChainRoute: GameChainRoute,
   GameCryptogramRoute: GameCryptogramRoute,
   GameWordLadderRoute: GameWordLadderRoute,
   GameWordleRoute: GameWordleRoute,
