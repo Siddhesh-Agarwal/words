@@ -14,6 +14,7 @@ type GameTileProps = {
     | '/game/cryptogram'
     | '/game/chain'
   featured?: boolean
+  wide?: boolean
   className?: string
 }
 
@@ -225,6 +226,7 @@ export function GameTile({
   puzzleNo,
   to,
   featured = false,
+  wide = false,
   className,
 }: GameTileProps) {
   const ready = puzzleNo >= 0
@@ -252,7 +254,11 @@ export function GameTile({
       <article
         className={cn(
           'relative flex flex-col rounded-xl border-2 border-foreground bg-card text-card-foreground shadow-[4px_4px_0_hsl(var(--ink)/0.12)]',
-          featured ? 'gap-4 p-5 sm:p-6' : 'h-full gap-3 p-4',
+          featured
+            ? 'gap-4 p-5 sm:p-6'
+            : wide
+              ? 'gap-3 p-4 sm:p-5'
+              : 'h-full gap-3 p-4',
           ready
             ? 'motion-safe:transition-[transform,box-shadow] motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:shadow-[6px_6px_0_hsl(var(--ink)/0.16)]'
             : 'opacity-70',
@@ -262,12 +268,17 @@ export function GameTile({
         <div
           className={cn(
             'flex flex-col',
-            featured
+            featured || wide
               ? 'gap-4 sm:flex-row sm:items-center sm:justify-between'
               : 'gap-3',
           )}
         >
-          <div className={cn('flex flex-col gap-1', featured && 'sm:max-w-52')}>
+          <div
+            className={cn(
+              'flex flex-col gap-1',
+              featured ? 'sm:max-w-52' : wide && 'sm:max-w-56',
+            )}
+          >
             <h2
               className={cn(
                 'font-semibold tracking-tight',

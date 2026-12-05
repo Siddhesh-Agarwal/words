@@ -58,6 +58,8 @@ function Home() {
             description="Same letters, one more."
             puzzleNo={todayPuzzleNumber('chain')}
             to="/game/chain"
+            wide
+            className="sm:col-span-2"
           />
         </div>
       </section>
