@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import type { ChainRound } from '@/games/chain/data'
 import {
   addedLetter,
   buildChainShare,
   isValidGuess,
   scrambleLetters,
   solvedCount,
-  type ChainRound,
 } from '@/games/chain/logic'
 
 const ROUND: ChainRound = {

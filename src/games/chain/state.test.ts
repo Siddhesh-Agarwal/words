@@ -96,7 +96,7 @@ describe('chain state', () => {
     const storage = memoryStorage()
     const valid = applyOutcome(createInitialState(0), 'clean')
 
-    const corrupt: Record<string, unknown>[] = [
+    const corrupt: unknown[] = [
       '{not json',
       null,
       { ...valid, roundIndex: 7 },
