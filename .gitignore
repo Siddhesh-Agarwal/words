@@ -22,3 +22,6 @@ scowl-*/
 
 # uv virtualenv
 .venv/
+
+# superpowers plan/execution scratch
+.superpowers/
