@@ -1,10 +1,11 @@
-export type GameId = 'wordle' | 'word-ladder' | 'cryptogram'
+export type GameId = 'wordle' | 'word-ladder' | 'cryptogram' | 'chain'
 
 // Each game has its own launch epoch; update one without shifting the others.
 export const EPOCHS = {
   wordle: '2026-11-15',
   'word-ladder': '2026-11-15',
   cryptogram: '2026-11-15',
+  chain: '2026-11-25',
 } as const satisfies Record<GameId, string>
 
 const MS_PER_DAY = 86_400_000

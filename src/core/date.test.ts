@@ -69,6 +69,18 @@ describe('puzzle dates', () => {
     expect(puzzleWeekday('wordle', 7)).toBe(puzzleWeekday('wordle', 0))
   })
 
+  it('starts the chain at its own launch epoch', () => {
+    expect(
+      puzzleNumberFor('chain', new Date(Date.UTC(2026, 10, 24, 23, 59))),
+    ).toBe(-1)
+    expect(
+      puzzleNumberFor('chain', new Date(Date.UTC(2026, 10, 25))),
+    ).toBe(0)
+    expect(
+      puzzleNumberFor('chain', new Date(Date.UTC(2026, 11, 5))),
+    ).toBe(10)
+  })
+
   it('parses valid dev overrides', () => {
     expect(parsePuzzleOverride('?puzzle=12')).toBe(12)
     expect(parsePuzzleOverride('?puzzle=0')).toBe(0)

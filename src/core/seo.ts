@@ -39,6 +39,11 @@ const GAME_COPY = {
     description:
       'Crack a substitution cipher to reveal a quote, proverb, or line of code. A new cryptogram every day.',
   },
+  chain: {
+    title: 'Daily Anagram Chain — words',
+    description:
+      'Rearrange the letters, then solve again with one more letter each round. A new chain every day.',
+  },
 } as const satisfies Record<GameId, PageCopy>
 
 const GAME_PATHS = Object.entries(GAME_COPY).map(([game, copy]) => [
