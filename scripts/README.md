@@ -55,7 +55,7 @@ uv run --project scripts words-data check                    # drift + data + qu
 uv run --project scripts words-data check --tarball /path/to/scowl-2020.12.07.tar.gz
 ```
 
-`generate --only wordle|ladder|crypto` regenerates one dataset. `--check` compares bytes and reports stale ladder chunks.
+`generate --only wordle|ladder|crypto|chain` regenerates one dataset. `--check` compares bytes and reports stale ladder chunks.
 
 To write compact JSON, add `--minify`:
 
@@ -77,7 +77,17 @@ src/data/
   ladder/manifest.json
   ladder/000.json ... 083.json  # 303,316 pairs, 3,650 per chunk
   cryptogram-quotes.json        # 60 quotes, shuffled
+  anagram-chains.json           # 1,000 chains, shuffled
 ```
+
+### Anagram Chain
+
+- Dictionary: 4-8 letter SCOWL words at size <= 80, grouped by sorted letters (signature).
+- Chain: 5 rounds of 4..8 letters; each round's letters are the previous round's plus exactly one letter.
+- Rounds must have 1-6 dictionary anagrams, none taboo. (The "common word per round" filter from the original spec was dropped by the owner on 2026-12-05: it left only 954 distinct start signatures, below the 1,000-chain target.)
+- One chain per start signature (the first in a..z extension order), deduplicated per the spec.
+- Selection: `chains[puzzleNo]`, 0 <= puzzleNo < 1000; an exhausted guard handles days beyond the schedule. No `modulo` wraparound.
+- Shuffle seed: `words:v1:chain:chains`. Regeneration is byte-identical; reordering the file changes every future puzzle.
 
 ### Word Ladder
 

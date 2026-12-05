@@ -40,3 +40,8 @@ class CommittedDataTests(unittest.TestCase):
         self.assertEqual(len(self.quotes), 60)
         self.assertEqual(Counter(entry["category"] for entry in self.quotes), {"quote": 20, "proverb": 20, "tech": 20})
         self.assertEqual(tier_counts(self.quotes), {"short": 24, "medium": 23, "long": 13})
+
+    def test_chain_counts(self):
+        chains = json.loads((DATA / "anagram-chains.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(chains), 1000)
+        self.assertTrue(all(len(entry["rounds"]) == 5 for entry in chains))

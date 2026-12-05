@@ -2,11 +2,12 @@
 
 A chain is five rounds of letter multisets, 4..8 letters, where each
 round's letters are the previous round's letters plus exactly one new
-letter. Every round must have 1..6 dictionary anagrams, at least one of
-them a common word (SCOWL size <= COMMON_MAX_SIZE), and none of the
-answers may be taboo. Enumeration is deterministic (sorted starts,
-letters a..z), and the emitted schedule is a seeded shuffle so
-regeneration is byte-identical.
+letter. Every round must have 1..6 dictionary anagrams and none of the
+answers may be taboo. The owner dropped the spec's "common word per
+round" filter (2026-12-05): only the answer-count and taboo filters
+apply. Enumeration is deterministic (sorted starts, letters a..z, one
+chain per start signature — the first in extension order), and the
+emitted schedule is a seeded shuffle so regeneration is byte-identical.
 """
 
 from collections import Counter
@@ -15,7 +16,6 @@ from string import ascii_lowercase
 
 from words_data.lib.seed import shuffled
 
-COMMON_MAX_SIZE = 35
 DICTIONARY_MAX_SIZE = 80
 MIN_ANSWERS = 1
 MAX_ANSWERS = 6
@@ -55,8 +55,6 @@ def _round(entries: list[tuple[str, int]], taboo: set[str]) -> dict | None:
     """Build one round dict, or None if the signature is not viable."""
     if not MIN_ANSWERS <= len(entries) <= MAX_ANSWERS:
         return None
-    if not any(size <= COMMON_MAX_SIZE for _, size in entries):
-        return None
     answers = sorted(word for word, _ in entries)
     if any(word in taboo for word in answers):
         return None
@@ -94,7 +92,11 @@ def build_chains(
     for start in sorted(by_length[ROUND_LENGTHS[0]]):
         if viable(start, ROUND_LENGTHS[0]) is None:
             continue
-        paths.extend(extend(start, (start,)))
+        # One chain per start signature: the first complete path in
+        # extension order (letters a..z), per the spec's dedupe rule.
+        found = extend(start, (start,))
+        if found:
+            paths.append(found[0])
 
     if len(paths) < chain_count:
         raise ValueError(f"found only {len(paths)} chains; need {chain_count}")

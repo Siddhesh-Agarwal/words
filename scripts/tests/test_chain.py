@@ -36,6 +36,16 @@ TWO_CHAIN_POOLS = {
     8: {"dogrates": 10, "counters": 10},
 }
 
+# One start signature with two complete chains: adding "s" (stare...) or
+# "w" (water...) to aert. Only one chain may be emitted per start.
+TWO_BRANCH_POOLS = {
+    4: {"rate": 10, "tare": 10, "tear": 10},
+    5: {"stare": 10, "tears": 10, "rates": 10, "water": 10},
+    6: {"stared": 10, "trades": 10, "tweard": 10},
+    7: {"roasted": 10, "towared": 10},
+    8: {"dogrates": 10, "godwater": 10},
+}
+
 
 class SignatureTests(unittest.TestCase):
     def test_signature_sorts_letters(self):
@@ -88,20 +98,22 @@ class BuildChainsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_chains(pools, set(), chain_count=1)
 
-    def test_drops_a_round_without_a_common_answer(self):
-        pools = {
-            4: dict(CHAIN_POOLS[4]),
-            5: {word: 60 for word in CHAIN_POOLS[5]},
-            6: dict(CHAIN_POOLS[6]),
-            7: dict(CHAIN_POOLS[7]),
-            8: dict(CHAIN_POOLS[8]),
-        }
-        with self.assertRaises(ValueError):
-            build_chains(pools, set(), chain_count=1)
-
     def test_drops_a_chain_with_any_taboo_answer(self):
         with self.assertRaises(ValueError):
             build_chains(CHAIN_POOLS, {"stare"}, chain_count=1)
+
+    def test_keeps_one_chain_per_start_signature(self):
+        # Two complete chains exist, but both start at aert.
+        with self.assertRaises(ValueError):
+            build_chains(TWO_BRANCH_POOLS, set(), chain_count=2)
+
+    def test_keeps_the_first_extension_order_per_start(self):
+        chains = build_chains(TWO_BRANCH_POOLS, set(), chain_count=1)
+        self.assertEqual(len(chains), 1)
+        self.assertEqual(
+            [round["letters"] for round in chains[0]["rounds"]],
+            ["aert", "aerst", "aderst", "adeorst", "adegorst"],
+        )
 
     def test_keeps_chains_from_distinct_start_signatures(self):
         chains = build_chains(TWO_CHAIN_POOLS, set(), chain_count=2)

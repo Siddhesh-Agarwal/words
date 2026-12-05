@@ -1,11 +1,12 @@
 from pathlib import Path
 
+from words_data.gen_anagram_chains import build as build_chain
 from words_data.gen_cryptogram import build as build_cryptogram
 from words_data.gen_ladder import build as build_ladder
 from words_data.gen_wordle import build as build_wordle
 from words_data.lib.jsonio import check_text, write_text
 
-VALID_ONLY = {"all", "wordle", "ladder", "crypto"}
+VALID_ONLY = {"all", "wordle", "ladder", "crypto", "chain"}
 
 
 def collect(
@@ -24,6 +25,8 @@ def collect(
         files.update(build_ladder(source_dir, minify=minify))
     if only in {"all", "crypto"}:
         files.update(build_cryptogram(quotes_source, minify=minify))
+    if only in {"all", "chain"}:
+        files.update(build_chain(source_dir, minify=minify))
     return files
 
 

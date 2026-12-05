@@ -2,6 +2,14 @@ import re
 from pathlib import Path
 from typing import Any
 
+from words_data.lib.chain import (
+    CHAIN_COUNT,
+    MAX_ANSWERS as CHAIN_MAX_ANSWERS,
+    MIN_ANSWERS as CHAIN_MIN_ANSWERS,
+    ROUND_LENGTHS,
+    added_letter,
+    signature,
+)
 from words_data.lib.jsonio import load_json
 from words_data.lib.ladder import build_graph, largest_component, shortest_distances
 from words_data.lib.quotes import tier_counts, validate_output
@@ -9,6 +17,7 @@ from words_data.lib.words import load_pool, load_taboo, words_at_most
 
 WORD_RE = re.compile(r"^[a-z]{5}$")
 LADDER_RE = re.compile(r"^[a-z]{4}$")
+CHAIN_WORD_RE = re.compile(r"^[a-z]+$")
 MIN_ANSWERS = 2500
 MAX_ANSWERS = 4000
 MIN_GUESSES = 10000
@@ -220,6 +229,99 @@ def validate_ladder(data_dir: Path, source_dir: Path, errors: list[str]) -> None
             )
 
 
+def validate_chain(
+    data_dir: Path,
+    taboo: set[str],
+    errors: list[str],
+) -> None:
+    chains_raw = _load_json(data_dir / "anagram-chains.json", "chain", errors)
+    if chains_raw is None:
+        return
+    if not isinstance(chains_raw, list):
+        errors.append("chain: expected a list")
+        return
+    if len(chains_raw) != CHAIN_COUNT:
+        errors.append(f"chain: {len(chains_raw)} chains, expected {CHAIN_COUNT}")
+
+    seen_chains: set[tuple[str, ...]] = set()
+    seen_starts: set[str] = set()
+    for index, entry in enumerate(chains_raw):
+        if not isinstance(entry, dict) or set(entry) != {"rounds"}:
+            _add(errors, f"chain {index}: expected an object with rounds")
+            continue
+        rounds = entry["rounds"]
+        if not isinstance(rounds, list) or len(rounds) != len(ROUND_LENGTHS):
+            count = len(rounds) if isinstance(rounds, list) else "non-list"
+            _add(errors, f"chain {index}: {count} rounds, expected {len(ROUND_LENGTHS)}")
+            continue
+
+        letters_key: list[str] = []
+        previous: str | None = None
+        complete = True
+        for round_index, round_entry in enumerate(rounds):
+            label = f"chain {index} round {round_index}"
+            if (
+                not isinstance(round_entry, dict)
+                or set(round_entry) != {"letters", "answers"}
+            ):
+                _add(errors, f"{label}: expected letters and answers")
+                complete = False
+                break
+            letters = round_entry["letters"]
+            answers = round_entry["answers"]
+            expected_length = ROUND_LENGTHS[round_index]
+            if (
+                not isinstance(letters, str)
+                or len(letters) != expected_length
+                or CHAIN_WORD_RE.fullmatch(letters) is None
+                or signature(letters) != letters
+            ):
+                _add(errors, f"{label}: invalid letters {letters!r}")
+                complete = False
+                break
+            letters_key.append(letters)
+
+            if (
+                not isinstance(answers, list)
+                or not CHAIN_MIN_ANSWERS <= len(answers) <= CHAIN_MAX_ANSWERS
+            ):
+                count = len(answers) if isinstance(answers, list) else "non-list"
+                _add(errors, f"{label}: {count} answers, expected 1-6")
+                complete = False
+                break
+
+            if not all(
+                isinstance(answer, str)
+                and CHAIN_WORD_RE.fullmatch(answer) is not None
+                and signature(answer) == letters
+                for answer in answers
+            ):
+                _add(errors, f"{label}: invalid answer in {answers!r}")
+                continue
+
+            if answers != sorted(answers):
+                _add(errors, f"{label}: answers must be sorted")
+            if any(answer in taboo for answer in answers):
+                _add(errors, f"{label}: taboo answer in {answers!r}")
+
+            if previous is not None and added_letter(previous, letters) is None:
+                _add(
+                    errors,
+                    f"{label}: letters must add exactly one letter to round {round_index - 1}",
+                )
+            previous = letters
+
+        if not complete:
+            continue
+        key = tuple(letters_key)
+        if key in seen_chains:
+            _add(errors, f"chain {index}: duplicate chain")
+        elif key[0] in seen_starts:
+            _add(errors, f"chain {index}: duplicate start signature")
+        seen_chains.add(key)
+        seen_starts.add(key[0])
+
+
 def validate_crypto(data_dir: Path, errors: list[str]) -> None:
     quotes = _load_json(data_dir / "cryptogram-quotes.json", "cryptogram quotes", errors)
     if quotes is None:
@@ -245,6 +347,7 @@ def validate(data_dir: Path, source_dir: Path) -> list[str]:
         errors.append(f"source: missing {taboo_path}")
     validate_wordle(data_dir, taboo, errors)
     validate_ladder(data_dir, source_dir, errors)
+    validate_chain(data_dir, taboo, errors)
     validate_crypto(data_dir, errors)
     return errors
 
@@ -255,9 +358,11 @@ def summary(data_dir: Path) -> str:
     dictionary = load_json(data_dir / "ladder-dictionary.json")
     manifest = load_json(data_dir / "ladder" / "manifest.json")
     quotes = load_json(data_dir / "cryptogram-quotes.json")
+    chains = load_json(data_dir / "anagram-chains.json")
     return (
         "data ok: "
         f"wordle {len(answers)} answers / {len(guesses)} guesses; "
         f"ladder {len(dictionary)} words / {manifest['totalPairs']} pairs; "
-        f"quotes {len(quotes)} {tier_counts(quotes)}"
+        f"quotes {len(quotes)} {tier_counts(quotes)}; "
+        f"chain {len(chains)} chains"
     )

@@ -24,6 +24,7 @@ class Only(str, Enum):
     wordle = "wordle"
     ladder = "ladder"
     crypto = "crypto"
+    chain = "chain"
 
 
 def _fail(message: str) -> None:
