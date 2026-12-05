@@ -71,13 +71,13 @@ describe('puzzle dates', () => {
 
   it('starts the chain at its own launch epoch', () => {
     expect(
-      puzzleNumberFor('chain', new Date(Date.UTC(2026, 10, 24, 23, 59))),
+      puzzleNumberFor('chain', new Date(Date.UTC(2026, 11, 5, 23, 59))),
     ).toBe(-1)
     expect(
-      puzzleNumberFor('chain', new Date(Date.UTC(2026, 10, 25))),
+      puzzleNumberFor('chain', new Date(Date.UTC(2026, 11, 6))),
     ).toBe(0)
     expect(
-      puzzleNumberFor('chain', new Date(Date.UTC(2026, 11, 5))),
+      puzzleNumberFor('chain', new Date(Date.UTC(2026, 11, 16))),
     ).toBe(10)
   })
 

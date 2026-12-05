@@ -5,7 +5,7 @@ export const EPOCHS = {
   wordle: '2026-11-15',
   'word-ladder': '2026-11-15',
   cryptogram: '2026-11-15',
-  chain: '2026-11-25',
+  chain: '2026-12-06',
 } as const satisfies Record<GameId, string>
 
 const MS_PER_DAY = 86_400_000
