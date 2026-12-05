@@ -18,7 +18,7 @@ TABOO_MEMBERS = (
     "misc/profane.1",
     "misc/profane.3",
 )
-WORD_RE = re.compile(r"^[a-z]{3,5}$")
+WORD_RE = re.compile(r"^[a-z]{3,8}$")
 
 
 def _member_name(tar: tarfile.TarFile, suffix: str) -> tarfile.TarInfo:

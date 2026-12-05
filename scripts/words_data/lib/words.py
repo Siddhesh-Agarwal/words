@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 SCOWL_SIZES = (10, 20, 35, 40, 50, 55, 60, 70, 80)
-WORD_LENGTHS = (3, 4, 5)
+WORD_LENGTHS = (3, 4, 5, 6, 7, 8)
 
 _WORD_RE = re.compile(r"^[a-z]+$")
 

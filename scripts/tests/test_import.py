@@ -24,9 +24,9 @@ class ImportScowlTests(unittest.TestCase):
         make_tarball(
             self.tarball,
             {
-                "pkg/final/english-words.10": b"cat\ndog\ntoolong\nAbc\ncan't\n",
-                "pkg/final/english-words.20": "cat\nfox\nbird\ncafé\n".encode("latin-1"),
-                "pkg/final/english-words.35": b"",
+                "pkg/final/english-words.10": b"cat\ndog\ntoolongword\nAbc\ncan't\nletter\n",
+                "pkg/final/english-words.20": "cat\nfox\nbird\nletters\ncafé\n".encode("latin-1"),
+                "pkg/final/english-words.35": b"pleasant\n",
                 "pkg/final/english-words.40": b"",
                 "pkg/final/english-words.50": b"",
                 "pkg/final/english-words.55": b"",
@@ -47,6 +47,9 @@ class ImportScowlTests(unittest.TestCase):
         self.assertNotIn("dog", self.files["words-3.tsv"])
         self.assertEqual(self.files["words-4.tsv"], "bird\t20\n")
         self.assertEqual(self.files["words-5.tsv"], "")
+        self.assertEqual(self.files["words-6.tsv"], "letter\t10\n")
+        self.assertEqual(self.files["words-7.tsv"], "letters\t20\n")
+        self.assertEqual(self.files["words-8.tsv"], "pleasant\t35\n")
 
     def test_taboo_and_copyright_are_written(self):
         self.assertEqual(self.files["taboo.txt"], "damn\ndog\n")
@@ -55,3 +58,6 @@ class ImportScowlTests(unittest.TestCase):
     def test_source_notes_pin_the_checksum(self):
         self.assertIn("5587667caa20c4891390c2d42dbb4d5c4c3f41bee77af1457ece3ba23fb859cc", self.files["SOURCE.md"])
         self.assertIn("3-letter: 2", self.files["SOURCE.md"])
+        self.assertIn("6-letter: 1", self.files["SOURCE.md"])
+        self.assertIn("7-letter: 1", self.files["SOURCE.md"])
+        self.assertIn("8-letter: 1", self.files["SOURCE.md"])

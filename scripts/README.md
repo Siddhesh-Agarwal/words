@@ -28,13 +28,16 @@ uv run --project scripts words-data import-scowl --tarball /path/to/scowl-2020.1
 uv run --project scripts words-data import-scowl --tarball /path/to/scowl-2020.12.07.tar.gz --check
 ```
 
-The importer reads `final/english-words.{10,20,35,40,50,55,60,70,80}`, keeps lowercase `a-z` words of length 3-5, records each word's minimum SCOWL size, and removes SCOWL's `misc/offensive.*` and `misc/profane.*` words. It writes:
+The importer reads `final/english-words.{10,20,35,40,50,55,60,70,80}`, keeps lowercase `a-z` words of length 3-8, records each word's minimum SCOWL size, and removes SCOWL's `misc/offensive.*` and `misc/profane.*` words. It writes:
 
 ```text
 scripts/data/source/scowl/
   words-3.tsv       # word<TAB>minimum SCOWL size
   words-4.tsv
   words-5.tsv
+  words-6.tsv
+  words-7.tsv
+  words-8.tsv
   taboo.txt
   Copyright
   SOURCE.md
