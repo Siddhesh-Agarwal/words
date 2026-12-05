@@ -7,21 +7,17 @@ import { CHAIN_COUNT, type Chain, loadChain } from '@/games/chain/data'
 import {
   addedLetter,
   buildChainShare,
-  isValidGuess,
   solvedCount,
   scrambleLetters,
 } from '@/games/chain/logic'
+import { resolveSubmit } from '@/games/chain/submit'
 import {
-  applyOutcome,
   type ChainState,
   type ChainStats,
   loadState,
-  registerWrongGuess,
   saveState,
 } from '@/games/chain/state'
 import { chainStatsStore, recordChainResult } from '@/games/chain/stats-store'
-
-const MAX_WRONG_GUESSES = 3
 
 export type ChainGame = {
   puzzleNo: number
@@ -145,43 +141,26 @@ export function useChainGame(): ChainGame {
   const submit = useCallback(() => {
     if (!round || !state) return
 
-    if (!isValidGuess(guess, round)) {
-      const wrong = registerWrongGuess(state)
-      setState(wrong)
-      saveState(wrong)
+    const result = resolveSubmit(guess, round, state)
+    setState(result.state)
+    saveState(result.state)
 
-      if (wrong.wrongGuesses >= MAX_WRONG_GUESSES) {
-        const next = applyOutcome(wrong, 'failed')
-        setState(next)
-        saveState(next)
-        setGuess('')
-        if (next.finished) {
-          recordChainResult(puzzleNo, next.outcomes)
-          setMessage(`Chain complete · ${solvedCount(next.outcomes)}/5`)
-        } else {
-          setMessage(`Round failed — one answer was "${round.answers[0]}"`)
-        }
-        return
-      }
-
-      setMessage(
-        `Not a valid word, ${MAX_WRONG_GUESSES - wrong.wrongGuesses} guesses left`,
-      )
+    if (result.kind === 'incomplete') {
+      setMessage(result.message)
       return
     }
 
-    const outcome = state.hintUsed ? 'hint' : 'clean'
-    const next = applyOutcome(state, outcome)
-    setState(next)
-    saveState(next)
-    setGuess('')
-
-    if (next.finished) {
-      recordChainResult(puzzleNo, next.outcomes)
-      setMessage(`Chain complete · ${solvedCount(next.outcomes)}/5`)
-    } else {
-      setMessage(`Correct, ${round.letters.length} letters`)
+    if (result.kind === 'correct' || result.kind === 'failed') {
+      setGuess('')
     }
+
+    if (result.state.finished) {
+      recordChainResult(puzzleNo, result.state.outcomes)
+      setMessage(`Chain complete · ${solvedCount(result.state.outcomes)}/5`)
+      return
+    }
+
+    setMessage(result.message)
   }, [guess, puzzleNo, round, state])
 
   const shuffle = useCallback(() => {

@@ -24,6 +24,7 @@ import { ProgressStrip } from '@/games/chain/components/progress-strip'
 import { ResultsPanel } from '@/games/chain/components/results-panel'
 import { StatsDialog } from '@/games/chain/components/stats-dialog'
 import { useChainGame } from '@/games/chain/use-chain-game'
+import { MAX_WRONG_GUESSES } from '@/games/chain/submit'
 
 const SLOT_KEYS = [
   'slot-0',
@@ -53,6 +54,14 @@ export function ChainPage() {
         return
       }
       if (event.key === 'Enter') {
+        // A focused control keeps its own Enter activation.
+        const active = document.activeElement
+        if (
+          active instanceof HTMLElement &&
+          active.closest('button, a, input, select, textarea')
+        ) {
+          return
+        }
         event.preventDefault()
         game.submit()
         return
@@ -188,7 +197,12 @@ export function ChainPage() {
           <div className="flex items-center gap-2">
             {game.hintLetter ? <Badge variant="outline">Hint used</Badge> : null}
             <span className="text-xs text-muted-foreground">
-              {roundLength} letters · {3 - state.wrongGuesses} guesses left
+              {roundLength} letters ·{' '}
+              {MAX_WRONG_GUESSES - state.wrongGuesses}{' '}
+              {MAX_WRONG_GUESSES - state.wrongGuesses === 1
+                ? 'guess'
+                : 'guesses'}{' '}
+              left
             </span>
           </div>
         </div>
