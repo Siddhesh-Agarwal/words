@@ -31,22 +31,25 @@ describe('puzzle dates', () => {
   })
 
   it('flips at 00:00 UTC', () => {
+    const [year, month, day] = EPOCHS.wordle.split('-').map(Number)
     expect(
-      puzzleNumberFor('wordle', new Date(Date.UTC(2026, 10, 10, 23, 59, 59))),
+      puzzleNumberFor(
+        'wordle',
+        new Date(Date.UTC(year, month - 1, day - 1, 23, 59, 59)),
+      ),
     ).toBe(-1)
     expect(
-      puzzleNumberFor('wordle', new Date(Date.UTC(2026, 10, 11, 0, 0, 0))),
+      puzzleNumberFor('wordle', new Date(Date.UTC(year, month - 1, day))),
     ).toBe(0)
   })
 
   it('maps puzzle numbers to Monday-first weekdays', () => {
-    expect(puzzleWeekday('wordle', 0)).toBe(2)
-    expect(puzzleWeekday('wordle', 1)).toBe(3)
-    expect(puzzleWeekday('wordle', 2)).toBe(4)
-    expect(puzzleWeekday('wordle', 3)).toBe(5)
-    expect(puzzleWeekday('wordle', 4)).toBe(6)
-    expect(puzzleWeekday('wordle', 5)).toBe(0)
-    expect(puzzleWeekday('wordle', 6)).toBe(1)
+    const [year, month, day] = EPOCHS.wordle.split('-').map(Number)
+    const epochWeekday =
+      (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7
+    for (let offset = 0; offset < 7; offset += 1) {
+      expect(puzzleWeekday('wordle', offset)).toBe((epochWeekday + offset) % 7)
+    }
   })
 
   it('maps puzzle 0 to the epoch day', () => {
@@ -60,9 +63,10 @@ describe('puzzle dates', () => {
   })
 
   it('agrees with the date-to-puzzle-number mapping', () => {
-    const date = new Date(Date.UTC(2026, 10, 18))
+    const [year, month, day] = EPOCHS.wordle.split('-').map(Number)
+    const date = new Date(Date.UTC(year, month - 1, day + 7))
     expect(puzzleNumberFor('wordle', date)).toBe(7)
-    expect(puzzleWeekday('wordle', 7)).toBe(2)
+    expect(puzzleWeekday('wordle', 7)).toBe(puzzleWeekday('wordle', 0))
   })
 
   it('parses valid dev overrides', () => {

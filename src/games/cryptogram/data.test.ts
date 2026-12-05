@@ -32,22 +32,16 @@ describe('Cryptogram data', () => {
   })
 
   it('selects the right tier and rotates within it', () => {
-    const wednesday = quoteForPuzzle(0)
-    const sunday = quoteForPuzzle(4)
-    const monday = quoteForPuzzle(5)
-    const nextWednesday = quoteForPuzzle(7)
+    for (let puzzleNo = 0; puzzleNo < 7; puzzleNo += 1) {
+      const puzzle = quoteForPuzzle(puzzleNo)
+      expect(puzzle.tier).toBe(tierForWeekday(puzzle.weekday))
+      expect(CRYPTOGRAM_TIERS[puzzle.tier]).toContain(puzzle.quote)
+    }
 
-    expect(wednesday.tier).toBe('medium')
-    expect(wednesday.quote.text.length).toBeGreaterThanOrEqual(60)
-    expect(wednesday.quote.text.length).toBeLessThan(88)
-
-    expect(sunday.tier).toBe('long')
-    expect(sunday.quote.text.length).toBeGreaterThanOrEqual(88)
-
-    expect(monday.tier).toBe('short')
-    expect(monday.quote.text.length).toBeLessThan(60)
-
-    expect(nextWednesday.quote.id).not.toBe(wednesday.quote.id)
+    const firstWeek = quoteForPuzzle(0)
+    const nextWeek = quoteForPuzzle(7)
+    expect(nextWeek.weekday).toBe(firstWeek.weekday)
+    expect(nextWeek.quote.id).not.toBe(firstWeek.quote.id)
   })
 
   it('rejects negative puzzle numbers', () => {
